@@ -3,8 +3,10 @@
 // and window.XH_BASE (absolute path to the site root, "/", so /wedding and /wedding/ both resolve).
 const XH_BASE = window.XH_BASE || '/';
 const XH_LANG = window.XH_LANG === 'es' ? 'es' : 'en';
-const WA_NUMBER = '13128746699';
-const GHL_FORM_ID = 'u5okQTSv5EolMvMYUWk1';
+const SMS_NUMBER = '+13128746699';
+// Dedicated landing form (duplicate of the website form) so its styling can be tuned in GHL
+// without touching the form used on the main site's contact page.
+const GHL_FORM_ID = '0MlSGM1aockokBUZLPrM';
 
 const COPY = {
   en: {
@@ -36,10 +38,9 @@ const COPY = {
     testAlt: 'A couple sharing their first dance at Xoco House Gallery',
     finalTitle: 'Your 2027 wedding deserves a unique stage in Pilsen. Let’s talk.',
     btnForm: 'Complete Quote Form',
-    btnWa: 'Chat with a Coordinator on WhatsApp',
+    btnSms: 'Text Us · 312-874-6699',
     tourLink: 'Schedule an In-Person Private Tour',
-    waMsg: 'Hi! I’m interested in Xoco House Gallery for my 2027 wedding. Could you share availability?',
-    waFloat: 'Chat on WhatsApp',
+    smsMsg: 'Hi! I’m interested in Xoco House Gallery for my 2027 wedding. Could you share availability?',
     privacy: 'Privacy Policy',
     terms: 'Terms & Conditions',
     rights: '© 2026 Xoco House Gallery',
@@ -73,10 +74,9 @@ const COPY = {
     testAlt: 'Una pareja en su primer baile en Xoco House Gallery',
     finalTitle: 'Tu boda en el 2027 merece un escenario único en Pilsen.',
     btnForm: 'Completar formulario de cotización',
-    btnWa: 'Chatear por WhatsApp · Respuesta inmediata',
+    btnSms: 'Envíanos un texto · 312-874-6699',
     tourLink: 'Agenda una visita privada en persona',
-    waMsg: '¡Hola! Me interesa Xoco House Gallery para mi boda en 2027. ¿Me comparten disponibilidad?',
-    waFloat: 'Escríbenos por WhatsApp',
+    smsMsg: '¡Hola! Me interesa Xoco House Gallery para mi boda en 2027. ¿Me comparten disponibilidad?',
     privacy: 'Política de Privacidad',
     terms: 'Términos y Condiciones',
     rights: '© 2026 Xoco House Gallery',
@@ -84,13 +84,14 @@ const COPY = {
 };
 
 const T = COPY[XH_LANG];
-const WA_URL = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(T.waMsg);
+// "?&body=" is the one form that pre-fills the message on both iOS and Android.
+const SMS_URL = 'sms:' + SMS_NUMBER + '?&body=' + encodeURIComponent(T.smsMsg);
 const img = (p) => XH_BASE + 'assets/' + p;
 
-function trackWhatsApp(where) {
+function trackSms(where) {
   try {
     if (window.fbq) window.fbq('track', 'Contact');
-    (window.dataLayer = window.dataLayer || []).push({ event: 'whatsapp_click', lang: XH_LANG, location: where });
+    (window.dataLayer = window.dataLayer || []).push({ event: 'sms_click', lang: XH_LANG, location: where });
   } catch (e) { /* tracking must never block the click */ }
 }
 
@@ -117,10 +118,12 @@ function Icon({ name }) {
   );
 }
 
-function WaIcon() {
+function SmsIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23a8.23 8.23 0 0 1 8.23 8.24c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z" />
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z" />
+      <path d="M8.5 10.5h7M8.5 13.5h4.5" />
     </svg>
   );
 }
@@ -158,7 +161,7 @@ function LpHero() {
           <div className="lp-form-frame">
           <iframe
             src={'https://in.dopymes.com/widget/form/' + GHL_FORM_ID}
-            style={{ width: '100%', height: '544px', border: 'none', borderRadius: '0px' }}
+            style={{ width: '100%', height: '586px', border: 'none', borderRadius: '0px' }}
             id={'inline-' + GHL_FORM_ID}
             data-layout="{'id':'INLINE'}"
             data-trigger-type="alwaysShow"
@@ -167,11 +170,11 @@ function LpHero() {
             data-activation-value=""
             data-deactivation-type="neverDeactivate"
             data-deactivation-value=""
-            data-form-name="Website form"
-            data-height="544"
+            data-form-name="Landing page"
+            data-height="586"
             data-layout-iframe-id={'inline-' + GHL_FORM_ID}
             data-form-id={GHL_FORM_ID}
-            title="Website form"
+            title="Landing page"
           />
           </div>
         </div>
@@ -193,7 +196,7 @@ function LpHero() {
         .lp-form-card { background: var(--xh-white); color: var(--fg); box-shadow: var(--shadow-lg); overflow: hidden; scroll-margin-top: 24px; }
         .lp-form-head { padding: 30px 32px 4px; border-top: 3px solid var(--accent); }
         .lp-form-title { font-family: var(--font-sans); font-size: 13px; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase; color: var(--accent); }
-        .lp-form-frame { position: relative; min-height: 575px; }
+        .lp-form-frame { position: relative; min-height: 586px; }
         .lp-form-note { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--fg-2); }
         @media (max-width: 960px) {
           .lp-hero { padding: 40px 0 56px; }
@@ -332,8 +335,8 @@ function LpFinalCta() {
         <h2 className="headline md lp-final-title">{T.finalTitle}</h2>
         <div className="lp-final-btns">
           <a className="pill pill-solid lp-big" href="#form" onClick={scrollToForm}>{T.btnForm}</a>
-          <a className="pill lp-big lp-wa" href={WA_URL} target="_blank" rel="noopener" onClick={() => trackWhatsApp('final_cta')}>
-            <WaIcon />{T.btnWa}
+          <a className="pill lp-big lp-sms" href={SMS_URL} onClick={() => trackSms('final_cta')}>
+            <SmsIcon />{T.btnSms}
           </a>
         </div>
         <a className="clink lp-tour" href="#form" onClick={scrollToForm}>{T.tourLink}</a>
@@ -345,8 +348,8 @@ function LpFinalCta() {
         .lp-final-title { max-width: 20ch; }
         .lp-final-btns { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
         .lp-big { padding: 19px 34px; font-size: 14.5px; }
-        .lp-wa { background: var(--xh-ink-900); color: var(--xh-bone); }
-        .lp-wa:hover { background: var(--xh-ink-700); }
+        .lp-sms { background: var(--xh-ink-900); color: var(--xh-bone); }
+        .lp-sms:hover { background: var(--xh-ink-700); }
         @media (max-width: 600px) {
           .lp-final-btns { flex-direction: column; width: 100%; }
           .lp-big { width: 100%; white-space: normal; text-align: center; }
@@ -375,33 +378,9 @@ function LpFooter() {
         .lp-ft-legal { display: flex; gap: 28px; flex-wrap: wrap; }
         .lp-ft-legal a, .lp-ft-copy { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(249,248,246,0.55); transition: color var(--dur); }
         .lp-ft-legal a:hover { color: var(--xh-bone); }
-        @media (max-width: 760px) { .lp-ft { padding: 40px 0 96px; } .lp-ft-inner { flex-direction: column; align-items: flex-start; } }
+        @media (max-width: 760px) { .lp-ft { padding: 40px 0; } .lp-ft-inner { flex-direction: column; align-items: flex-start; } }
       `}</style>
     </footer>
-  );
-}
-
-// ---------- 7. Floating WhatsApp button (always visible) ----------
-function LpWhatsAppFloat() {
-  return (
-    <a className="lp-wa-float" href={WA_URL} target="_blank" rel="noopener"
-      aria-label={T.waFloat} title={T.waFloat} onClick={() => trackWhatsApp('floating_button')}>
-      <WaIcon />
-      <span className="lp-wa-float-label">{T.waFloat}</span>
-      <style>{`
-        .lp-wa-float { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: inline-flex; align-items: center; gap: 10px;
-          height: 60px; padding: 0 22px 0 19px; border-radius: 999px; background: #25D366; color: #fff;
-          font-family: var(--font-sans); font-size: 14px; font-weight: 600; letter-spacing: 0.02em;
-          box-shadow: 0 10px 30px rgba(26,26,26,0.22); transition: transform 220ms var(--ease-soft), box-shadow 220ms var(--ease-soft); }
-        .lp-wa-float:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(26,26,26,0.28); }
-        .lp-wa-float svg { width: 24px; height: 24px; flex: 0 0 auto; }
-        @media (max-width: 760px) {
-          .lp-wa-float { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 58px; height: 58px; padding: 0; justify-content: center; }
-          .lp-wa-float svg { width: 28px; height: 28px; }
-          .lp-wa-float-label { display: none; }
-        }
-      `}</style>
-    </a>
   );
 }
 
@@ -423,7 +402,6 @@ function LandingPage() {
         <LpFinalCta />
       </main>
       <LpFooter />
-      <LpWhatsAppFloat />
     </React.Fragment>
   );
 }
