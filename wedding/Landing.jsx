@@ -3,7 +3,7 @@
 // and window.XH_BASE (absolute path to the site root, "/", so /wedding and /wedding/ both resolve).
 const XH_BASE = window.XH_BASE || '/';
 const XH_LANG = window.XH_LANG === 'es' ? 'es' : 'en';
-const SMS_NUMBER = '+13128746699';
+const PHONE_NUMBER = '+13128746699'; // same line for texts and calls
 // Dedicated landing form (duplicate of the website form) so its styling can be tuned in GHL
 // without touching the form used on the main site's contact page.
 const GHL_FORM_ID = '0MlSGM1aockokBUZLPrM';
@@ -38,9 +38,14 @@ const COPY = {
     testAlt: 'A couple sharing their first dance at Xoco House Gallery',
     finalTitle: 'Your 2027 wedding deserves a unique stage in Pilsen. Let’s talk.',
     btnForm: 'Complete Quote Form',
-    btnSms: 'Text Us · 312-874-6699',
+    btnSms: 'Text Us ·',
     tourLink: 'Schedule an In-Person Private Tour',
     smsMsg: 'Hi! I’m interested in Xoco House Gallery for my 2027 wedding. Could you share availability?',
+    floatGroup: 'Contact us',
+    floatSms: 'Text',
+    floatCall: 'Call',
+    floatSmsAria: 'Text us at 312-874-6699',
+    floatCallAria: 'Call us at 312-874-6699',
     privacy: 'Privacy Policy',
     terms: 'Terms & Conditions',
     rights: '© 2026 Xoco House Gallery',
@@ -74,9 +79,14 @@ const COPY = {
     testAlt: 'Una pareja en su primer baile en Xoco House Gallery',
     finalTitle: 'Tu boda en el 2027 merece un escenario único en Pilsen.',
     btnForm: 'Completar formulario de cotización',
-    btnSms: 'Envíanos un texto · 312-874-6699',
+    btnSms: 'Envíanos un texto ·',
     tourLink: 'Agenda una visita privada en persona',
     smsMsg: '¡Hola! Me interesa Xoco House Gallery para mi boda en 2027. ¿Me comparten disponibilidad?',
+    floatGroup: 'Contáctanos',
+    floatSms: 'Texto',
+    floatCall: 'Llamar',
+    floatSmsAria: 'Envíanos un mensaje de texto al 312-874-6699',
+    floatCallAria: 'Llámanos al 312-874-6699',
     privacy: 'Política de Privacidad',
     terms: 'Términos y Condiciones',
     rights: '© 2026 Xoco House Gallery',
@@ -85,15 +95,18 @@ const COPY = {
 
 const T = COPY[XH_LANG];
 // "?&body=" is the one form that pre-fills the message on both iOS and Android.
-const SMS_URL = 'sms:' + SMS_NUMBER + '?&body=' + encodeURIComponent(T.smsMsg);
+const SMS_URL = 'sms:' + PHONE_NUMBER + '?&body=' + encodeURIComponent(T.smsMsg);
+const TEL_URL = 'tel:' + PHONE_NUMBER;
 const img = (p) => XH_BASE + 'assets/' + p;
 
-function trackSms(where) {
+function trackContact(event, where) {
   try {
     if (window.fbq) window.fbq('track', 'Contact');
-    (window.dataLayer = window.dataLayer || []).push({ event: 'sms_click', lang: XH_LANG, location: where });
+    (window.dataLayer = window.dataLayer || []).push({ event, lang: XH_LANG, location: where });
   } catch (e) { /* tracking must never block the click */ }
 }
+const trackSms = (where) => trackContact('sms_click', where);
+const trackCall = (where) => trackContact('call_click', where);
 
 function scrollToForm(e) {
   const el = document.getElementById('form');
@@ -124,6 +137,15 @@ function SmsIcon() {
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z" />
       <path d="M8.5 10.5h7M8.5 13.5h4.5" />
+    </svg>
+  );
+}
+
+function PhoneIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 16.5v3a1.8 1.8 0 0 1-2 1.8A17.8 17.8 0 0 1 3 5a1.8 1.8 0 0 1 1.8-2h3a1.8 1.8 0 0 1 1.8 1.5c.1 1 .4 1.9.7 2.8a1.8 1.8 0 0 1-.4 1.9L8.6 10.5a14.4 14.4 0 0 0 4.9 4.9l1.3-1.3a1.8 1.8 0 0 1 1.9-.4c.9.3 1.8.6 2.8.7a1.8 1.8 0 0 1 1.5 1.8Z" />
     </svg>
   );
 }
@@ -336,7 +358,7 @@ function LpFinalCta() {
         <div className="lp-final-btns">
           <a className="pill pill-solid lp-big" href="#form" onClick={scrollToForm}>{T.btnForm}</a>
           <a className="pill lp-big lp-sms" href={SMS_URL} onClick={() => trackSms('final_cta')}>
-            <SmsIcon />{T.btnSms}
+            <SmsIcon /><span>{T.btnSms} <span className="lp-nowrap">312-874-6699</span></span>
           </a>
         </div>
         <a className="clink lp-tour" href="#form" onClick={scrollToForm}>{T.tourLink}</a>
@@ -348,6 +370,7 @@ function LpFinalCta() {
         .lp-final-title { max-width: 20ch; }
         .lp-final-btns { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
         .lp-big { padding: 19px 34px; font-size: 14.5px; }
+        .lp-nowrap { white-space: nowrap; }
         .lp-sms { background: var(--xh-ink-900); color: var(--xh-bone); }
         .lp-sms:hover { background: var(--xh-ink-700); }
         @media (max-width: 600px) {
@@ -372,15 +395,48 @@ function LpFooter() {
         <span className="lp-ft-copy">{T.rights}</span>
       </div>
       <style>{`
-        .lp-ft { background: var(--xh-black); color: var(--xh-bone); padding: 48px 0; }
+        .lp-ft { background: var(--xh-black); color: var(--xh-bone); padding: 48px 0 100px; }
         .lp-ft-inner { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
         .lp-ft-logo { height: 26px; width: auto; }
         .lp-ft-legal { display: flex; gap: 28px; flex-wrap: wrap; }
         .lp-ft-legal a, .lp-ft-copy { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(249,248,246,0.55); transition: color var(--dur); }
         .lp-ft-legal a:hover { color: var(--xh-bone); }
-        @media (max-width: 760px) { .lp-ft { padding: 40px 0; } .lp-ft-inner { flex-direction: column; align-items: flex-start; } }
+        @media (max-width: 760px) { .lp-ft { padding: 40px 0 96px; } .lp-ft-inner { flex-direction: column; align-items: flex-start; } }
       `}</style>
     </footer>
+  );
+}
+
+// ---------- 7. Floating contact pill: text + call (always visible) ----------
+function LpContactFloat() {
+  return (
+    <div className="lp-float" role="group" aria-label={T.floatGroup}>
+      <a className="lp-float-btn" href={SMS_URL} aria-label={T.floatSmsAria} title="312-874-6699"
+        onClick={() => trackSms('floating_button')}>
+        <SmsIcon /><span>{T.floatSms}</span>
+      </a>
+      <span className="lp-float-sep" aria-hidden="true"></span>
+      <a className="lp-float-btn" href={TEL_URL} aria-label={T.floatCallAria} title="312-874-6699"
+        onClick={() => trackCall('floating_button')}>
+        <PhoneIcon /><span>{T.floatCall}</span>
+      </a>
+      <style>{`
+        .lp-float { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: inline-flex; align-items: stretch;
+          height: 56px; border-radius: 999px; overflow: hidden; background: var(--accent); color: var(--xh-bone);
+          box-shadow: 0 10px 30px rgba(26,26,26,0.3); }
+        .lp-float-btn { display: inline-flex; align-items: center; gap: 9px; padding: 0 22px; color: inherit;
+          font-family: var(--font-sans); font-size: 13.5px; font-weight: 600; letter-spacing: 0.04em;
+          transition: background var(--dur) var(--ease-soft); }
+        .lp-float-btn:hover { background: rgba(26,26,26,0.16); }
+        .lp-float-btn:focus-visible { outline: 2px solid var(--xh-bone); outline-offset: -5px; }
+        .lp-float-btn svg { width: 20px; height: 20px; flex: 0 0 auto; }
+        .lp-float-sep { width: 1px; margin: 13px 0; background: rgba(249,248,246,0.35); }
+        @media (max-width: 760px) {
+          .lp-float { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); height: 54px; }
+          .lp-float-btn { padding: 0 18px; }
+        }
+      `}</style>
+    </div>
   );
 }
 
@@ -402,6 +458,7 @@ function LandingPage() {
         <LpFinalCta />
       </main>
       <LpFooter />
+      <LpContactFloat />
     </React.Fragment>
   );
 }
